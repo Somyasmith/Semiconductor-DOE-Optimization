@@ -1,200 +1,198 @@
-# SiO₂ Dry Etch Process Optimization – SPC & DoE Study
+# SiO₂ Dry Etch Process Optimization — SPC & DoE Study
 
-**A simulated Fab process study applying Statistical Process Control (SPC) and Design of Experiments (DoE) to optimize a reactive ion etch (RIE) process for silicon dioxide.**
+A **Python-based simulation of a semiconductor dry-etch process** using Statistical Process Control (SPC) and Design of Experiments (DoE) to study process behavior and identify optimized operating conditions.
 
----
+> **Project type:** Simulation-based study. Results represent simulated process data, not measurements from a real semiconductor fabrication facility.
 
 ## Overview
 
-This project demonstrates a structured, data-driven approach to process optimization in a semiconductor manufacturing context. A SiO₂ RIE process is simulated in Python with realistic process noise (~3% of response), unknown true model parameters, and a hidden optimum — mimicking conditions in a real Fab environment.
+This project models a silicon dioxide (SiO₂) Reactive Ion Etching (RIE) process with simulated measurement noise and an unknown underlying response model.
 
-The study follows the methodology used in semiconductor process engineering:
+The study follows three stages:
 
-1. **Baseline SPC** – assess process stability and capability at initial operating conditions
-2. **DoE (CCD/RSM)** – identify significant factors and locate the process optimum
-3. **Verification SPC** – confirm improved capability at optimized settings
+1. **Baseline SPC:** Evaluate process stability and capability.
+2. **DoE and RSM:** Investigate process factors, fit a response surface model, and identify optimized settings.
+3. **Verification SPC:** Evaluate the simulated process at the selected settings.
 
-**Result:** Cpk increased from 1.22 → 1.70, exceeding the semiconductor industry standard of Cpk ≥ 1.33.
-
----
+**Reported result:** Cpk improved from **1.22 to 1.70** following simulated process optimization.
 
 ## Process Description
 
 | Parameter | Value |
 |---|---|
-| Process | SiO₂ Dry Etch (Reactive Ion Etching) |
-| Response variable | Etch Rate R [nm/min] |
-| LSL / USL | 85 / 125 nm/min |
+| Process | SiO₂ dry etching using RIE |
+| Response variable | Etch rate (nm/min) |
+| Lower specification limit (LSL) | 85 nm/min |
+| Upper specification limit (USL) | 125 nm/min |
 | Capability target | Cpk ≥ 1.33 |
-| Control chart type | Individuals & Moving Range (IMR) – one wafer per batch |
+| Control chart | Individuals and Moving Range (I-MR) |
 
-**Process factors studied:**
+### Process Factors
 
-| Factor | Symbol | Unit | Range |
+| Factor | Symbol | Unit | Study range |
 |---|---|---|---|
-| Bias Power | x₁ | W | 12.8 – 50.0 |
-| Chamber Pressure | x₂ | mTorr | 15.9 – 23.3 |
-| RF Power | x₃ | W | 430.9 – 500.0 |
-| CHF₃ Flow | x₄ | sccm | 135.6 – 172.0 |
+| Bias Power | x₁ | W | 12.8–50.0 |
+| Chamber Pressure | x₂ | mTorr | 15.9–23.3 |
+| RF Power | x₃ | W | 430.9–500.0 |
+| CHF₃ Flow | x₄ | sccm | 135.6–172.0 |
 
-Factor ranges reflect validated process boundaries based on prior process knowledge (operating outside these ranges results in unstable etch behavior).
+The factor ranges define the operating window used in this simulation.
 
-> **Screening history:** A prior 2⁶⁻² fractional factorial screening design (Resolution IV) reduced the original 6-factor space to these 4 factors. Two factors showed no significant effect and were eliminated before this study.
+## Methodology
 
----
+### 1. Baseline Statistical Process Control
 
-## Phase 1 – Baseline SPC
+The initial simulated operating conditions were:
 
-**Settings:** x = [35 W, 18 mTorr, 450 W, 150 sccm] — within the validated operating window but not optimized.
+- Bias Power: 35 W
+- Chamber Pressure: 18 mTorr
+- RF Power: 450 W
+- CHF₃ Flow: 150 sccm
 
-**IMR Chart – Phase 1**
+The baseline I-MR control chart was used to assess process stability, while process capability indices were used to evaluate performance against the specification limits.
 
-![Phase 1 IMR Chart](plots/spc_phase1.png)
+**Baseline results**
 
-*→ No control limit violations. No patterns. Process is statistically in control.*
+| Metric | Value |
+|---|---:|
+| Mean etch rate | 90.5 nm/min |
+| Cp | 4.07 |
+| Cpk | 1.22 |
+| Pp | 3.65 |
+| Ppk | 1.09 |
 
-**Capability – Phase 1:**
+The simulated baseline process was reported as statistically in control but not capable of meeting the selected Cpk target.
 
-| Metric | Value | Assessment |
-|---|---|---|
-| X̄ | 90.5 nm/min | Below spec center (105 nm/min) |
-| Cp | 4.07 | High intrinsic capability |
-| **Cpk** | **1.22** | **< 1.33 → Not capable** |
-| Pp | 3.65 | — |
-| Ppk | 1.09 | — |
+### 2. Design of Experiments and Response Surface Modeling
 
-**Conclusion:** Process is stable but not capable. The mean (90.5 nm/min) is shifted toward LSL, indicating suboptimal factor settings. DoE required to identify significant factors and shift the mean toward the spec center.
+A face-centered Central Composite Design (CCD, α = 1) was used to study four process factors.
 
----
+| Experimental stage | Runs | Purpose |
+|---|---:|---|
+| Full factorial and center points | 20 | Evaluate first-order effects and curvature |
+| Axial points | 8 | Support second-order response modeling |
+| **Total** | **28** | **Central Composite Design** |
 
-## Phase 2 – Design of Experiments (DoE)
+The analysis used Response Surface Methodology (RSM) to investigate factor effects, interactions, and curvature. Non-significant terms were considered for removal during model refinement.
 
-### Experimental Design
+The reported analysis identified Bias Power, RF Power, and CHF₃ Flow as important factors in the fitted response model.
 
-A **Central Composite Design (CCD, face-centered, α = 1)** was used, implemented via sequential experimentation:
+### 3. Selected Operating Conditions
 
-| Stage | Runs | Purpose |
-|---|---|---|
-| 2⁴ full factorial + 4 center points | 20 | First-order model + curvature test |
-| 8 axial points | 8 | Second-order (RSM) model |
-| **Total** | **28** | **Full CCD** |
+The following settings were reported as the selected operating conditions from the optimization analysis.
 
-Face-centered design (α = 1) was chosen to keep all experimental points within the validated process boundaries.
+| Factor | Selected setting |
+|---|---:|
+| Bias Power | 29.4 W |
+| Chamber Pressure | 19.6 mTorr |
+| RF Power | 482.8 W |
+| CHF₃ Flow | 156.7 sccm |
+| **Predicted etch rate** | **102.34 nm/min** |
 
-### Sequential Experimentation
+The selected settings were evaluated in a subsequent simulated verification stage.
 
-**Step 1 – Curvature Test (first-order model on factorial + center points):**
+### 4. Verification and Capability Analysis
 
-> Lack-of-Fit p = 0.0212 < 0.05 → Significant curvature detected → Quadratic terms required
+The verification stage monitored 15 simulated batches at the selected operating conditions.
 
-Decision: proceed to full CCD by running the 8 axial points.
+| Metric | Baseline | Optimized |
+|---|---:|---:|
+| Mean etch rate | 90.5 nm/min | 98.9 nm/min |
+| Cp | 4.07 | 2.45 |
+| **Cpk** | **1.22** | **1.70** |
+| Pp | 3.65 | 2.28 |
+| Ppk | 1.09 | 1.59 |
 
-**Step 2 – Full RSM Model (all 28 runs):**
+The reported mean etch rate moved closer to the specification center of 105 nm/min. The reported Cpk increased by 0.48, from 1.22 to 1.70.
 
-A full second-order model was fitted, then reduced by removing non-significant terms (backward elimination), with Lack-of-Fit as the primary stopping criterion:
+These values describe the simulation and should be validated against the generated data and analysis outputs before being interpreted as verified statistical results.
 
-- Chamber Pressure (x₂): main effect not significant → removed
-- Interaction x₁:x₃: not significant → removed
-- **Stopping criterion: Lack-of-Fit p = 0.066 > 0.05** (model structure adequate)
+## Visualizations
 
->Note on Lack-of-Fit: After removing x₂ from the model, R reports a 
-> significant LoF (p << 0.05) — however, this is a statistical artifact of 
-> model reduction, not a genuine model failure. By removing x₂, points that 
-> differ only in x₂ are treated as replicates, inflating the Pure Error 
-> degrees of freedom (13 df) artificially. The resulting LoF F-test is no 
-> longer validly interpretable.
-> 
-> The relevant benchmark is the LoF from the full model with genuine Pure 
-> Error (4 center points, 3 df): **p = 0.066 > 0.05 → no significant 
-> lack-of-fit**. Prediction accuracy at the optimum confirms model utility: 
-> predicted 102.34 nm/min vs. observed X̄ = 98.93 nm/min (Δ = 3.4%, within 
-> process noise).
-> 
-**Significant effects identified:** x₁ (Bias Power), x₃ (RF Power), x₄ (CHF₃ Flow) and their interactions.
+The following plots can be included if the corresponding files are present in the repository.
+
+### Baseline I-MR Control Chart
+
+![Baseline I-MR Control Chart](plots/spc_phase1.png)
 
 ### Response Surface
 
-**Heatmap: RF Power vs. CHF₃ Flow** (x₁, x₂ fixed at optimum)
+![Response Surface: RF Power vs CHF₃ Flow](plots/rsm_heatmap.png)
 
-![Response Surface](plots/rsm_heatmap.png)
+### Verification I-MR Control Chart
 
-*Maximum etch rate at high RF Power and high CHF₃ Flow. Clear gradient across the design space.*
+![Verification I-MR Control Chart](plots/spc_phase2.png)
 
-### Optimal Process Settings
+## Tools and Technologies
 
-Canonical analysis confirmed a maximum within the design space. Ridge analysis + constrained optimization identified:
-
-| Factor | Coded | Real value |
-|---|---|---|
-| Bias Power (x₁) | −0.11 | **29.4 W** |
-| Chamber Pressure (x₂) | 0.00 | **19.6 mTorr** |
-| RF Power (x₃) | +1.00 | **482.8 W** |
-| CHF₃ Flow (x₄) | +0.82 | **156.7 sccm** |
-| **Predicted etch rate** | | **102.34 nm/min** |
-
----
-
-## Phase 3 – Verification SPC
-
-**Settings:** Optimized parameters from DoE applied. n = 15 batches monitored.
-
-**IMR Chart – Phase 2**
-
-![Phase 2 IMR Chart](plots/spc_phase2.png)
-
-*→ Process remains in control. Tighter clustering around X̄ ≈ 98.9 nm/min.*
-
-**Capability – Phase 2:**
-
-| Metric | Phase 1 | Phase 2 | Δ |
-|---|---|---|---|
-| X̄ | 90.5 nm/min | 98.9 nm/min | +8.4 |
-| Cp | 4.07 | 2.45 | — |
-| **Cpk** | **1.22** | **1.70** | **+0.48** |
-| Pp | 3.65 | 2.28 | — |
-| Ppk | 1.09 | 1.59 | +0.50 |
-
-**Conclusion:** Process in control and capable. Cpk = 1.70 > 1.33 — semiconductor industry standard met. Mean shifted from 90.5 → 98.9 nm/min, closer to spec center (105 nm/min).
-
----
-
-## Summary
-
-```
-Baseline:   Cpk = 1.22  →  in control, NOT capable
-                              ↓
-            DoE (CCD, 28 runs, RSM)
-            Significant factors: Bias Power, RF Power, CHF₃ Flow
-                              ↓
-Optimized:  Cpk = 1.70  →  in control, CAPABLE  ✓
-```
-
----
-
-## Tools & Methods
-
-| Tool | Purpose |
+| Tool | Application |
 |---|---|
-| Python | Process simulation, data generation, Excel export |
-| R (`rsm` package) | CCD design, RSM modeling, canonical analysis, ridge analysis |
-| Excel | IMR control charts, process capability indices (Cp, Cpk, Pp, Ppk) |
+| Python | Process simulation and data generation |
+| NumPy | Numerical computation |
+| pandas | Data handling |
+| R and the `rsm` package | Experimental design and response surface analysis |
+| Excel | Control charts and process capability analysis |
 
-**Statistical methods applied:**
-- Individuals & Moving Range (IMR) control charts
-- Process capability analysis (Cp, Cpk, Pp, Ppk)
-- Central Composite Design (CCD, face-centered)
+### Statistical Methods
+
+- Statistical Process Control (SPC)
+- Individuals and Moving Range (I-MR) control charts
+- Process capability and performance indices: Cp, Cpk, Pp, Ppk
+- Central Composite Design (CCD)
 - Response Surface Methodology (RSM)
-- Curvature test (Lack-of-Fit)
-- Sequential experimentation principle
-- Canonical analysis & ridge analysis
-- Backward model reduction with Lack-of-Fit stopping criterion
+- Curvature and lack-of-fit testing
+- Second-order model fitting
+- Model refinement and process optimization
 
+## Repository Contents
 
+| File | Description |
+|---|---|
+| `process_sim.py` | Python process simulation |
+| `DoE.csv` | Experimental design data |
+| `DoE_skript` | DoE and response surface analysis script |
+| `Control-Charts.xlsx` | Control charts and capability calculations |
+| `contour-plot.png` | Response surface or contour visualization |
+| `README.md` | Project documentation |
 
-## Background & Motivation
+## Running the Simulation
 
-This project was developed to apply SPC and DoE methodology in a semiconductor Fab context, bridging a background in process engineering (mass balancing, process optimization, BASF Schwarzheide) with the data-driven process control methods used in high-volume semiconductor manufacturing.
+### Requirements
 
-The simulation intentionally hides the true model parameters and optimum — reflecting real Fab conditions where the engineer must infer process behavior from experimental data alone.
+- Python 3
+- NumPy
+- pandas
+- Matplotlib
+- SciPy
+- openpyxl
 
-*Complementary coursework: DoE (Udemy), Statistical Process Control (accredited) (Udemy), Cleanroom Fundamentals & Semiconductor Technologies (Coursera).*
+Install the dependencies:
+
+```bash
+python -m pip install numpy pandas matplotlib scipy openpyxl
+```
+
+Run the simulation from the project directory:
+
+```bash
+python process_sim.py
+```
+
+**Note:** The R-based DoE analysis requires R and the appropriate packages, including `rsm`, if you intend to reproduce that analysis separately.
+
+## Learning Objectives
+
+This project explores how statistical methods can support semiconductor process engineering by:
+
+- Evaluating process stability and capability.
+- Studying the influence of multiple process parameters.
+- Using experimental designs to investigate interactions and curvature.
+- Modeling process responses and selecting candidate operating conditions.
+- Comparing baseline and optimized simulated process performance.
+
+## Limitations
+
+This is a **software simulation**, not a physical RIE experiment. The reported optimum and capability improvements depend on the simulated response model, generated noise, experimental design, and statistical calculations. They do not establish improvements in a real semiconductor fabrication process.
+
+The reported numerical results should be independently reproduced and checked before being treated as validated findings.
+
