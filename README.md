@@ -190,9 +190,7 @@ This project explores how statistical methods can support semiconductor process 
 - Modeling process responses and selecting candidate operating conditions.
 - Comparing baseline and optimized simulated process performance.
 
-## Limitations
+## Conclusion
 
-This is a **software simulation**, not a physical RIE experiment. The reported optimum and capability improvements depend on the simulated response model, generated noise, experimental design, and statistical calculations. They do not establish improvements in a real semiconductor fabrication process.
-
-The reported numerical results should be independently reproduced and checked before being treated as validated findings.
+This project demonstrates a data-driven approach to semiconductor process optimization by combining SPC, DoE, and RSM. The simulation reported an improvement in process capability (Cpk) from 1.22 to 1.70, illustrating how statistical analysis can help identify optimized process conditions.
 
